@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小羊請問要吃啥？</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.min.css" rel="stylesheet">
+     <link rel="icon" type="image/x-icon" href="https://i.meee.com.tw/Rhj8hva.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        :root {
+            --primary-green: #22c55e;
+            --dark-text: #1a1a1a;
+            --light-text: #6b7280;
+        }
+
+        .swal2-popup {
+            border-radius: 20px !important;
+            padding: 2.5rem !important;
+            font-family: 'Inter', sans-serif !important;
+        }
+        .custom-confirm-button {
+            background-color: #18181b !important;
+            color: white !important;
+            border-radius: 10px !important;
+            padding: 12px 36px !important;
+            font-size: 1rem !important;
+            box-shadow: none !important;
+        }
+        
+        .toggle-capsule {
+            position: relative;
+            background-color: #f4f4f5;
+            border-radius: 9999px;
+            padding: 4px;
+            display: flex;
+            cursor: pointer;
+        }
+        .toggle-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            z-index: 10;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: #71717a;
+            transition: color 0.3s;
+        }
+        .toggle-btn.active {
+            color: #18181b;
+        }
+        .toggle-bg {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background-color: white;
+            border-radius: 9999px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .city-checkbox:checked + div {
+            background-color: #18181b;
+            color: white;
+            border-color: #18181b;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
+
+    <div class="w-full max-w-[520px]">
+        <div class="mb-6 text-center">
+            <h1 class="text-2xl font-semibold text-zinc-900 tracking-tight">
+                小羊請問要吃啥？
+            </h1>
+            <p class="mt-2 text-sm text-zinc-500">
+                幫小羊新增菜單吧 ▼・ᴥ・▼
+            </p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-zinc-200 overflow-hidden">
+            <div class="p-8 space-y-6">
+                
+                <div class="toggle-capsule" onclick="toggleMode()">
+                    <div id="toggleBg" class="toggle-bg"></div>
+                    <div id="btnRegional" class="toggle-btn active">🐑 區域限定</div>
+                    <div id="btnChain" class="toggle-btn">🐑 連鎖品牌</div>
+                </div>
+
+                <div id="regionalSection" class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-zinc-700">縣市</label>
+                        <div class="relative">
+                            <select id="city" onchange="updateDistricts()" class="appearance-none block w-full rounded-lg border border-zinc-300 bg-white py-2.5 px-3 text-zinc-900 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 sm:text-sm outline-none">
+                                <option value="" disabled selected>請選擇縣市</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-zinc-700">行政區</label>
+                        <div class="relative">
+                            <select id="shopTag" disabled class="appearance-none block w-full rounded-lg border border-zinc-300 bg-zinc-100 py-2.5 px-3 text-zinc-500 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 sm:text-sm outline-none disabled:cursor-not-allowed">
+                                <option value="" disabled selected>請先選擇縣市</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chainSection" class="hidden space-y-4">
+                    <div class="bg-zinc-50 p-4 rounded-lg text-sm text-zinc-600 border border-zinc-200">
+                        <p>🐑 選擇縣市後，系統會把它加入縣市的所有行政區窩～</p>
+                    </div>
+                    
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-zinc-700">選擇縣市 (可複選)</label>
+                        <div id="chainCityList" class="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto p-1">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-zinc-100">
+
+                <div class="space-y-1.5">
+                    <label for="shopName" class="block text-sm font-medium text-zinc-700">
+                        店家名稱
+                    </label>
+                    <input type="text" id="shopName" required placeholder="例如: 麥當勞 / 星巴克" 
+                           class="block w-full rounded-lg border border-zinc-300 py-2.5 px-3 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 sm:text-sm transition-colors duration-200 outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-sm font-medium text-zinc-700">
+                        菜單圖片 (最多 5 張)
+                    </label>
+                    <div class="mt-2">
+                        <label for="imageInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-zinc-300 border-dashed rounded-lg cursor-pointer bg-zinc-50 hover:bg-zinc-100 transition-colors duration-200">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <p class="mb-1 text-sm text-zinc-500 font-medium">點擊選擇圖片</p>
+                                <p class="text-xs text-zinc-400">支援 JPG, PNG (自動壓縮)</p>
+                            </div>
+                            <input id="imageInput" type="file" accept="image/*" multiple class="hidden" />
+                        </label>
+                    </div>
+                    <div id="previewArea" class="mt-4 grid grid-cols-4 gap-2"></div>
+                </div>
+
+                <div class="pt-2">
+                    <button id="submitBtn" onclick="processForm()" 
+                            class="w-full flex justify-center items-center rounded-lg bg-zinc-900 py-3 px-4 text-sm font-medium text-white hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="btnText">確認新增</span>
+                        <div id="btnLoader" class="spinner ml-2 hidden"></div>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        
+        <div class="mt-6 text-center">
+            <p class="text-xs text-zinc-400">Copyright 2026 Nasir</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="addfunction.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: whattoeatsheep_app
+    restart: always
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-}
+      - CHANNEL_ACCESS_TOKEN=${CHANNEL_ACCESS_TOKEN:-}
+      - CHANNEL_SECRET=${CHANNEL_SECRET:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - ADMIN_UIDS=${ADMIN_UIDS:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      - CF_TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:-}
+    networks:
+      - whattoeatsheep_net
+
+networks:
+  whattoeatsheep_net:
+    driver: bridge

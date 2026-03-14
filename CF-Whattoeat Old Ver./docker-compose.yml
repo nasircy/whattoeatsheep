@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: nytools_server
+    restart: always
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - SECRET_KEY=請輸入申請的金鑰
+      - CHANNEL_ACCESS_TOKEN=${CHANNEL_ACCESS_TOKEN}
+      - CHANNEL_SECRET=${CHANNEL_SECRET}
+      - IMAGE_API_TOKEN=${IMAGE_API_TOKEN}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    depends_on:
+      - redis
+    networks:
+      - nasir_public_net
+
+  redis:
+    image: redis:alpine
+    container_name: app_redis
+    networks:
+      - nasir_public_net
+
+networks:
+  nasir_public_net:
+    external: true

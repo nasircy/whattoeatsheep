@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What to Eat Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js" defer></script>
+
+
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="h-screen flex overflow-hidden bg-gray-50 text-gray-800" x-data="{ 
+    openImport: false, 
+    openFbAdd: false,
+    openManualAdd: false,
+    selectAll: false,
+    lastChecked: null,
+    toggleAll() { document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = this.selectAll); },
+    handleShiftClick(e) {
+        let inBetween = false;
+        if (e.shiftKey && this.lastChecked) {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            checkboxes.forEach(checkbox => {
+                if (checkbox === e.target || checkbox === this.lastChecked) {
+                    inBetween = !inBetween;
+                }
+                if (inBetween) { checkbox.checked = this.lastChecked.checked; }
+            });
+        }
+        this.lastChecked = e.target;
+    }
+}">
+
+
+
+
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col z-10">
+        <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
+            <span class="text-xl font-bold text-gray-800">NY What To Eat Admin</span>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto text-sm">
+            <div class="text-xs font-semibold text-gray-400 uppercase mt-6 mb-2 px-2">WhatToEat 系統</div>
+            <a href="#"
+                class="nav-item bg-purple-50 text-purple-700 flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition">
+                <i class="fa-solid fa-crown text-purple-600 text-center w-4"></i> WhatToEat最高管理
+            </a>
+        </nav>
+        <div class="p-4 border-t border-gray-100 text-center shrink-0">
+            <button onclick="wteLogout()" class="text-xs font-medium text-red-600 hover:underline">登出 ERP 系統</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 bg-white relative">
+        <header class="h-16 border-b border-gray-200 flex items-center justify-between px-8 bg-white shrink-0">
+            <h2 class="text-lg font-bold text-gray-800 truncate">WhatToEat 最高管理</h2>
+        </header>
+
+        <div class="flex-1 flex flex-col min-h-0 relative bg-slate-50">
+            <div id="loginSection"
+                class="absolute inset-0 bg-slate-50/90 backdrop-blur-sm z-20 flex items-center justify-center p-4">
+                <div
+                    class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-8 text-center fade-in">
+                    <div
+                        class="w-16 h-16 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-6 shadow-lg shadow-purple-200">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold mb-2">WhatToEat 授權</h1>
+                    <p class="text-slate-400 text-sm mb-6">請輸入 Admin 密碼</p>
+                    <form onsubmit="handleWteLogin(event)">
+                        <input type="password" id="adminPwd"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none mb-4 transition"
+                            placeholder="輸入密碼">
+                        <button type="submit"
+                            class="w-full bg-slate-900 text-white py-3 rounded-xl hover:bg-purple-700 transition font-bold shadow-md">驗證</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="adminSection" class="hidden flex-1 flex flex-col min-h-0">
+                <nav
+                    class="bg-white border-b border-slate-200 px-4 py-3 shadow-sm flex justify-between items-center shrink-0">
+                    <div class="flex gap-2">
+                        <button onclick="switchWteTab('review')" id="btnTabReview"
+                            class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-100 text-amber-700 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-bell"></i> 新進審核 <span id="badgePending"
+                                class="bg-amber-600 text-white px-1.5 py-0.5 rounded-full text-xs">0</span>
+                        </button>
+                        <button onclick="switchWteTab('data')" id="btnTabData"
+                            class="px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-list"></i> 資料庫總覽
+                        </button>
+                    </div>
+                    <button onclick="wteLogout()"
+                        class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center transition shadow-sm"
+                        title="清除 API 密碼"><i class="fa-solid fa-key"></i></button>
+                </nav>
+
+                <div class="flex-1 overflow-auto p-4 custom-scroll relative">
+                    <div id="viewReview" class="space-y-4 fade-in">
+                        <div
+                            class="flex justify-between items-center bg-amber-50 p-4 rounded-xl border border-amber-200">
+                            <div>
+                                <h2 class="font-bold text-xl text-slate-800">新進資料佇列</h2>
+                                <p class="text-xs text-amber-600 mt-1">⚠️ 這些資料已上架，請檢查是否有問題需要刪除。</p>
+                            </div>
+                            <button onclick="fetchWteData()"
+                                class="text-blue-600 hover:bg-blue-100 px-3 py-1 rounded transition font-bold"><i
+                                    class="fa-solid fa-rotate"></i> 刷新</button>
+                        </div>
+                        <div id="reviewList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+
+                    <div id="viewData" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in h-full">
+                        <div class="lg:col-span-4 space-y-4 flex flex-col">
+                            <div
+                                class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col h-full">
+                                <h3 class="font-bold text-slate-700 mb-4 border-b pb-2">區域篩選</h3>
+                                <div class="space-y-3 shrink-0">
+                                    <select id="filterCity"
+                                        class="w-full border p-2.5 rounded-xl bg-slate-50 outline-none">
+                                        <option value="">載入中...</option>
+                                    </select>
+                                    <select id="filterDistrict" disabled
+                                        class="w-full border p-2.5 rounded-xl bg-slate-50 disabled:opacity-50">
+                                        <option value="">請先選縣市</option>
+                                    </select>
+                                </div>
+                                <div class="mt-4 flex-1 flex flex-col min-h-0">
+                                    <div class="flex justify-between text-xs text-slate-500 mb-2 shrink-0">
+                                        <span>該區列表</span><span id="countBadge">0</span>
+                                    </div>
+                                    <div id="shopListSide" class="space-y-2 flex-1 overflow-y-auto custom-scroll pr-2">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-8 flex flex-col">
+                            <div
+                                class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col flex-1 h-full">
+                                <div class="p-3 border-b bg-slate-50 shrink-0">
+                                    <input type="text" id="searchInput" placeholder="🔍 搜尋店名..."
+                                        class="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <div id="overviewList"
+                                    class="flex-1 overflow-y-auto p-4 custom-scroll space-y-2 bg-slate-50/50"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+
+
+            // API config for current app backend
+            const WTE_CONFIG = {
+                api_url: '',
+                token_path: 'wte_admin_token',
+                endpoints: {
+                    data: '/api/whattoeat/data',
+                    approve: '/api/whattoeat/approve',
+                    delete: '/api/whattoeat/delete'
+                }
+            };
+            console.log("System config loaded (hardcoded)", WTE_CONFIG);
+            let wteFullTree = {};
+            let wtePendingList = [];
+            let wteToken = null;
+
+
+            const urlParams = new URLSearchParams(window.location.search);
+
+            function checkWteLogin() {
+                console.log("Checking login state...");
+                if (!WTE_CONFIG) {
+                    console.log("Config not loaded yet.");
+                    return;
+                }
+
+                if (!wteToken && WTE_CONFIG.token_path) {
+                    wteToken = localStorage.getItem(WTE_CONFIG.token_path);
+                    console.log("Token from storage:", wteToken);
+                }
+
+                if (urlParams.has('token') && WTE_CONFIG) {
+                    wteToken = urlParams.get('token');
+                    localStorage.setItem(WTE_CONFIG.token_path, wteToken);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+
+                if (wteToken) {
+                    console.log("Login successful, showing admin section.");
+                    document.getElementById('loginSection').classList.add('hidden');
+                    document.getElementById('adminSection').classList.remove('hidden');
+                    fetchWteData();
+                } else {
+                    console.log("No token, showing login section.");
+                    document.getElementById('loginSection').classList.remove('hidden');
+                    document.getElementById('adminSection').classList.add('hidden');
+                }
+            }
+
+            function handleWteLogin(e) {
+                e.preventDefault();
+                const pwd = document.getElementById('adminPwd').value.trim();
+                console.log("Attempting login with password length:", pwd.length);
+
+                if (!WTE_CONFIG) {
+                    console.error("WTE_CONFIG is missing!");
+                    alert("系統設定尚未載入，請稍後再試");
+                    return;
+                }
+
+                if (pwd) {
+                    wteToken = pwd;
+                    localStorage.setItem(WTE_CONFIG.token_path, wteToken);
+                    console.log("Token saved, checking login...");
+                    checkWteLogin();
+                } else {
+                    alert("請輸入密碼");
+                }
+            }
+
+            function wteLogout() {
+                if (WTE_CONFIG) localStorage.removeItem(WTE_CONFIG.token_path);
+                wteToken = null;
+                document.getElementById('adminPwd').value = '';
+                checkWteLogin(); // Re-trigger login check to show login section
+            }
+
+
+            async function fetchWteData() {
+                try {
+                    const res = await fetch(`${WTE_CONFIG.api_url}${WTE_CONFIG.endpoints.data}`, { headers: { 'Authorization': wteToken } });
+                    if (!res.ok) {
+                        if (res.status === 403) { alert('API 密碼錯誤'); wteLogout(); }
+                        throw new Error('API Error');
+                    }
+                    const json = await res.json();
+                    wteFullTree = json.tree;
+                    wtePendingList = json.pending || [];
+
+                    renderReviewList();
+                    initCityFilter();
+
+                    if (!document.getElementById('viewData').classList.contains('hidden')) {
+                        document.getElementById('filterCity').dispatchEvent(new Event('change'));
+                    }
+
+                    document.getElementById('badgePending').innerText = wtePendingList.length;
+                    if (wtePendingList.length > 0) document.getElementById('badgePending').classList.add('animate-pulse');
+                    else document.getElementById('badgePending').classList.remove('animate-pulse');
+
+                } catch (e) {
+                    console.error(e);
+                    Swal.fire({ icon: 'error', title: '讀取失敗', text: '無法連線到伺服器' });
+                }
+            }
+
+            function renderReviewList() {
+                const container = document.getElementById('reviewList');
+                if (wtePendingList.length === 0) {
+                    container.innerHTML = `<div class="col-span-full text-center py-20 text-slate-400"><i class="fa-solid fa-mug-hot text-4xl mb-3"></i><p>目前沒有新進資料</p></div>`;
+                    return;
+                }
+                container.innerHTML = wtePendingList.map(shop => {
+                    const imgUrl = (shop.images && shop.images[0]) ? shop.images[0] : 'https://placehold.co/400x300?text=No+Image';
+                    return `
+            <div class="bg-white rounded-xl shadow-sm border border-amber-200 overflow-hidden hover:shadow-md transition relative">
+                <div class="absolute top-2 right-2 bg-amber-500 text-white text-xs px-2 py-1 rounded shadow">已上架</div>
+                <div class="relative h-48 bg-slate-100 group">
+                    <img src="${imgUrl}" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 bg-black/50 text-white text-xs px-2 py-1 rounded-tr-lg">
+                            ${new Date(shop.createdAt).toLocaleDateString()}
+                        </div>
+                </div>
+                <div class="p-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">${shop.name}</h3>
+                            <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded border border-slate-200">
+                                <i class="fa-solid fa-map-pin"></i> ${shop.city} ${shop.district}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="rejectShop('${shop.id}')" class="py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold text-sm transition">
+                            <i class="fa-solid fa-trash-can"></i> 刪除下架
+                        </button>
+                        <button onclick="approveShop('${shop.id}')" class="py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-bold text-sm shadow-md transition">
+                            <i class="fa-solid fa-check"></i> 確認無誤
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+                }).join('');
+            }
+
+            async function approveShop(id) {
+                try {
+                    await fetch(`${WTE_CONFIG.api_url}${WTE_CONFIG.endpoints.approve}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': wteToken },
+                        body: JSON.stringify({ id })
+                    });
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '已標記為已讀', timer: 1000, showConfirmButton: false });
+                    fetchWteData();
+                } catch (e) { Swal.fire('Error', '操作失敗', 'error'); }
+            }
+
+            async function rejectShop(id) {
+                const result = await Swal.fire({
+                    title: '確定刪除？',
+                    text: "這筆資料將會被永久移除",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e11d48',
+                    confirmButtonText: '是的，刪除它'
+                });
+                if (result.isConfirmed) {
+                    try {
+                        await fetch(`${WTE_CONFIG.api_url}${WTE_CONFIG.endpoints.delete}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': wteToken },
+                            body: JSON.stringify({ id })
+                        });
+                        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '已刪除', timer: 1000, showConfirmButton: false });
+                        fetchWteData();
+                    } catch (e) { Swal.fire('Error', '操作失敗', 'error'); }
+                }
+            }
+
+            function switchWteTab(tab) {
+                if (tab === 'review') {
+                    document.getElementById('viewReview').classList.remove('hidden');
+                    document.getElementById('viewData').classList.add('hidden');
+                    document.getElementById('btnTabReview').className = "px-4 py-2 rounded-lg text-sm font-bold bg-amber-100 text-amber-700 flex items-center gap-2 transition";
+                    document.getElementById('btnTabData').className = "px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 flex items-center gap-2 transition";
+                } else {
+                    document.getElementById('viewReview').classList.add('hidden');
+                    document.getElementById('viewData').classList.remove('hidden');
+                    document.getElementById('btnTabReview').className = "px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 flex items-center gap-2 transition";
+                    document.getElementById('btnTabData').className = "px-4 py-2 rounded-lg text-sm font-bold bg-blue-100 text-blue-700 flex items-center gap-2 transition";
+                    renderOverview();
+                }
+            }
+
+            function initCityFilter() {
+                const citySel = document.getElementById('filterCity');
+                const currentVal = citySel.value;
+                citySel.innerHTML = '<option value="">請選擇縣市</option>';
+                Object.keys(wteFullTree).forEach(c => citySel.add(new Option(c, c)));
+                if (currentVal && wteFullTree[currentVal]) citySel.value = currentVal;
+            }
+
+            document.getElementById('filterCity').onchange = function () {
+                const city = this.value;
+                const distSel = document.getElementById('filterDistrict');
+                distSel.innerHTML = '<option value="">請選擇行政區</option>';
+                if (city && wteFullTree[city]) {
+                    Object.keys(wteFullTree[city]).forEach(d => distSel.add(new Option(d, d)));
+                    distSel.disabled = false;
+                } else { distSel.disabled = true; }
+            };
+
+            document.getElementById('filterDistrict').onchange = function () {
+                const city = document.getElementById('filterCity').value;
+                const dist = this.value;
+                const list = document.getElementById('shopListSide');
+                list.innerHTML = '';
+                const shops = wteFullTree[city][dist];
+                Object.keys(shops).forEach(id => {
+                    const s = shops[id];
+                    const div = document.createElement('div');
+                    div.className = "bg-white p-2 rounded border text-sm flex justify-between cursor-pointer hover:bg-slate-50";
+                    div.innerHTML = `<span>${s.name}</span> <i class="fa-solid fa-trash text-slate-300 hover:text-red-500" onclick="rejectShop('${id}')"></i>`;
+                    list.appendChild(div);
+                });
+            };
+
+            function renderOverview() {
+                const container = document.getElementById('overviewList');
+                const term = document.getElementById('searchInput').value.toLowerCase();
+                container.innerHTML = '';
+                let count = 0;
+                for (const city in wteFullTree) {
+                    for (const dist in wteFullTree[city]) {
+                        for (const id in wteFullTree[city][dist]) {
+                            const s = wteFullTree[city][dist][id];
+                            if (term && !s.name.toLowerCase().includes(term)) continue;
+                            if (count > 100) return;
+                            const div = document.createElement('div');
+                            div.className = "p-3 bg-white border rounded-lg flex justify-between items-center";
+                            div.innerHTML = `<div><div class="font-bold">${s.name}</div><div class="text-xs text-slate-500">${city} ${dist}</div></div><button onclick="rejectShop('${id}')" class="text-rose-500 hover:bg-rose-50 p-2 rounded"><i class="fa-solid fa-trash"></i></button>`;
+                            container.appendChild(div);
+                            count++;
+                        }
+                    }
+                }
+            }
+            document.getElementById('searchInput').oninput = renderOverview;
+
+            checkWteLogin();
+        </script>
+        <footer class="border-t border-gray-200 bg-white py-2 px-6 text-center text-sm text-gray-600">
+            Copyright 2026 Nasir
+        </footer>
+    </main>
+</body>
+
+</html>
